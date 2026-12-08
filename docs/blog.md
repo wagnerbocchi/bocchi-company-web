@@ -181,6 +181,10 @@ normal, sem `type="module"`; mantenha essa forma ao trocar a versão.
 Na versão 5, a chave `locale` deixou de fazer parte da configuração; a
 interface escolhe o idioma do navegador.
 
-Depois abra `/admin/` e confira o console: **nenhuma violação de CSP**. Se
-aparecer alguma, a nova versão passou a buscar algo novo — decida se libera em
-`admin/.htaccess` ou se fica na versão anterior. Não afrouxe `script-src`.
+Depois abra `/admin/` e confira o console: **nenhuma violação de CSP para
+recursos do CMS**. A Cloudflare também injeta o Web Analytics no painel; o
+aviso de bloqueio de `static.cloudflareinsights.com` é esperado. O painel
+mantém `script-src 'self'` porque guarda no navegador um token GitHub com
+escopo `public_repo`. Para eliminar esse aviso, exclua `/admin/*` da injeção
+do Analytics na Cloudflare, sem liberar esse script na CSP do painel. Se outra
+origem do CMS for bloqueada, avalie-a antes de alterar `admin/.htaccess`.
