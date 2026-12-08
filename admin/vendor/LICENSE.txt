@@ -22,7 +22,5 @@ SOFTWARE.
 
 ---
 
-Sveltia CMS 0.181.1 — https://github.com/sveltia/sveltia-cms
-Bundle versionado neste repositório para ser servido pelo próprio domínio:
-a CSP do site permite apenas script-src 'self', então carregar de CDN
-seria bloqueado (e afrouxar a regra por conveniência não é opção).
+Sveltia CMS 5.6.7 — https://github.com/sveltia/sveltia-cms
+Bundle versionado neste repositório para ser servido pelo próprio domínio.

@@ -20,8 +20,6 @@ publish_mode: simple
 media_folder: assets/img/blog
 public_folder: /assets/img/blog
 
-locale: pt
-
 # O build converte o Markdown em HTML estático (tools/build-blog.mjs), então
 # a extensão precisa continuar .md e o formato, frontmatter YAML.
 collections:

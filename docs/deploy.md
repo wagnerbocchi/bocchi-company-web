@@ -166,14 +166,19 @@ node tools/inject-origin-gate.mjs site/.htaccess
 unset ORIGIN_GATE_SECRET
 ```
 
-No File Manager, entre em `public_html`, use **Upload** para enviar o
-`deploy-protected.zip` e depois **Extract** ali mesmo. Apague o zip em seguida.
+No File Manager, envie `deploy-protected.zip` para uma pasta **privada, fora de
+`public_html`** (por exemplo, uma pasta de preparo ao lado dela). Extraia ali,
+depois mova o conteúdo extraído, inclusive `.htaccess`, para `public_html`.
+Confira que `.htaccess` está presente no destino e apague o ZIP e a pasta de
+preparo. **Não envie o ZIP protegido para `public_html`:** ele contém o segredo
+da guarda de origem e ficaria acessível por URL durante o upload e a extração.
+Se o File Manager só permitir acesso a `public_html`, use o deploy automático
+por FTPS acima, em vez de publicar o arquivo ZIP.
 
-> **Suba o `.zip`, não a pasta.** Arrastar pasta pelo navegador costuma deixar
-> os arquivos que começam com ponto para trás — e o `.htaccess` é o que faz as
-> URLs limpas, os headers de segurança e o bloqueio dos arquivos de backend
-> funcionarem. Sem ele o site sobe parecendo normal e silenciosamente sem nada
-> disso. O empacotador **aborta** se o `.htaccess` não entrar no zip.
+> **Confira os arquivos que começam com ponto.** O `.htaccess` faz as URLs
+> limpas, os headers de segurança e o bloqueio dos arquivos de backend
+> funcionarem. Sem ele o site sobe parecendo normal e sem essas proteções.
+> O empacotador aborta se ele não entrar no ZIP; confira também após mover.
 
 ### 3. Confira
 

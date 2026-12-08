@@ -133,11 +133,11 @@ Para só validar sem escrever: `npm run check:blog`.
 | --- | --- |
 | Post servido como arquivo estático | Sem banco e sem código na leitura: não há SQLi nem RCE em caminho que o visitante alcança |
 | Conteúdo em Git | Histórico com autor e diff; restauração por `git clone`, sem dump para recuperar |
-| Destaque de sintaxe no build | Preserva `script-src 'self'`; nenhum JS de terceiro no site público |
+| Destaque de sintaxe no build | Dispensa JavaScript de destaque no navegador |
 | Login pelo GitHub | Não armazenamos senha, não há sessão nem tabela de usuários para vazar |
 | `client_secret` fora do webroot | Nenhuma URL alcança o arquivo, mesmo se o PHP parar de executar |
 | `state` aleatório em cookie `HttpOnly`, uso único | CSRF no retorno do OAuth |
-| Allowlist de contas | O escopo `repo` já limita o estrago, mas isso impede que qualquer conta do GitHub carregue o painel |
+| Allowlist de contas | Restringe quais logins recebem o token; o escopo `public_repo` ainda permite acesso aos outros repositórios públicos dessa conta |
 | `postMessage` com origem verificada | A implementação de referência responde a `e.origin` sem checar; assim, uma página maliciosa que abrisse o popup receberia o token |
 | Token só no navegador | Nunca é gravado no servidor; o que vai para o log é redigido |
 | CSP própria em `/admin/` | O relaxamento necessário ao painel não vale para o site |
@@ -147,8 +147,9 @@ Para só validar sem escrever: `npm run check:blog`.
 ### O que está fora do padrão do site, e por quê
 
 O `/admin/` carrega fonte de ícones do jsDelivr e um arquivo de versão do
-unpkg. É a única parte do domínio que fala com terceiro — o site público não
-tem nenhum, e as fontes dele são self-hosted justamente por isso.
+unpkg. No site público, as fontes são locais; o formulário usa o Turnstile e
+a Cloudflare injeta o script de Web Analytics. Essas origens estão limitadas
+na CSP do site público.
 
 A concessão vale só para `/admin/`: uma pessoa, atrás de login do GitHub, em
 rota não indexada. Eliminar também essa dependência exigiria reescrever URLs
@@ -167,8 +168,18 @@ permite script de CDN. Para atualizar:
 npm pack @sveltia/cms@<versão>
 tar xzf sveltia-cms-*.tgz
 cp package/dist/sveltia-cms.js admin/vendor/sveltia-cms.js
+rm -rf admin/vendor/chunks
+cp -a package/dist/chunks admin/vendor/chunks
 cp package/LICENSE.txt admin/vendor/LICENSE.txt
 ```
+
+Os arquivos de `chunks/` são carregados sob demanda pelo CMS; publicar só o
+bundle principal deixa algumas telas com erro 404. Atualize também a versão
+em `admin/vendor/LICENSE.txt` e o `?v=` do script em
+`admin/index.html`. O bundle `sveltia-cms.js` atual usa um `<script defer>`
+normal, sem `type="module"`; mantenha essa forma ao trocar a versão.
+Na versão 5, a chave `locale` deixou de fazer parte da configuração; a
+interface escolhe o idioma do navegador.
 
 Depois abra `/admin/` e confira o console: **nenhuma violação de CSP**. Se
 aparecer alguma, a nova versão passou a buscar algo novo — decida se libera em
