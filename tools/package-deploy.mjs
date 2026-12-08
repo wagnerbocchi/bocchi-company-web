@@ -45,6 +45,7 @@ const NUNCA = [
   /(^|\/)\.env/i,
   /\.(key|pem|p12|pfx)$/i,
   /(^|\/)smtp-diag/i,
+  /\.(zip|tar|tgz|gz|7z)$/i,
 ];
 
 const problemas = [];
@@ -53,6 +54,10 @@ function walk(dir, base = '') {
   const out = [];
   for (const entry of fs.readdirSync(path.join(dir, base), { withFileTypes: true })) {
     const rel = base ? `${base}/${entry.name}` : entry.name;
+    if (entry.isSymbolicLink()) {
+      problemas.push(`recusado: ${rel} é um link simbólico`);
+      continue;
+    }
     if (entry.isDirectory()) out.push(...walk(dir, rel));
     else out.push(rel);
   }
@@ -67,6 +72,12 @@ function copiar(relOrigem, relDestino) {
     }
   }
   const src = path.join(ROOT, relOrigem);
+  // fs.copyFileSync segue links simbólicos. Recuse-os também para os arquivos
+  // avulsos da raiz, que não passam por walk().
+  if (fs.lstatSync(src).isSymbolicLink()) {
+    problemas.push(`recusado: ${relOrigem} é um link simbólico`);
+    return 0;
+  }
   const dst = path.join(DIST, relDestino);
   fs.mkdirSync(path.dirname(dst), { recursive: true });
   fs.copyFileSync(src, dst);
@@ -82,7 +93,7 @@ let n = 0;
 
 for (const nome of fs.readdirSync(ROOT)) {
   const full = path.join(ROOT, nome);
-  if (fs.statSync(full).isDirectory()) continue;
+  if (fs.lstatSync(full).isDirectory()) continue;
   if (FILES.includes(nome) || FILE_PATTERNS.some((re) => re.test(nome))) {
     n += copiar(nome, nome);
   }
@@ -101,7 +112,9 @@ for (const dir of DIRS) {
 // silenciosamente sem nada disso — o pior tipo de falha.
 // send.php agora depende de antispam.php e token.php: um pacote sem eles sobe
 // com o formulário respondendo erro em todo envio.
-for (const obrigatorio of ['.htaccess', 'index.html', 'admin/.htaccess', 'assets/css/style.css',
+for (const obrigatorio of ['.htaccess', 'index.html', 'admin/.htaccess',
+                           'admin/vendor/sveltia-cms.js', 'admin/vendor/chunks/fs.js',
+                           'admin/vendor/chunks/git.js', 'assets/css/style.css',
                            'send.php', 'antispam.php', 'token.php', 'turnstile.php', '.well-known/security.txt']) {
   if (!fs.existsSync(path.join(DIST, obrigatorio))) problemas.push(`faltando no pacote: ${obrigatorio}`);
 }

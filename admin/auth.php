@@ -203,9 +203,9 @@ if (!is_array($data) || empty($data['access_token'])) {
 }
 $token = (string) $data['access_token'];
 
-// O escopo "repo" já limita o estrago a quem tem acesso de escrita ao
-// repositório, mas checar o login explicitamente evita que qualquer conta do
-// GitHub consiga sequer carregar o painel.
+// "public_repo" vale para todos os repositórios públicos a que a conta tem
+// acesso. A allowlist restringe quais contas recebem o token pelo painel;
+// ela não restringe o alcance do token depois que ele chega ao navegador.
 $userRaw = http_request(GH_USER, null, ['Accept: application/vnd.github+json', 'Authorization: Bearer ' . $token]);
 $user = is_string($userRaw) ? json_decode($userRaw, true) : null;
 if (!is_array($user) || empty($user['login'])) {
